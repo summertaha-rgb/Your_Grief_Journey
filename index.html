@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Weight We Carry: A Journey Through Grief</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Lora:italic,wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            transition: background-color 1s ease;
+        }
+
+        .serif { font-family: 'Lora', serif; }
+        
+        .grief-circle {
+            background: #64748b;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.2;
+            z-index: 0;
+        }
+
+        .player-container {
+            border: 2px solid #94a3b8;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .fade-in { animation: fadeIn 0.8s ease-in forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .choice-btn {
+            transition: all 0.2s ease;
+        }
+        .choice-btn:hover {
+            transform: scale(1.01);
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="viz-container" class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div id="grief-ball" class="grief-circle" style="width: 200px; height: 200px;"></div>
+        <div id="player-ball" class="player-container" style="width: 220px; height: 220px;"></div>
+    </div>
+
+    <main class="relative z-10 max-w-2xl w-full bg-white/90 backdrop-blur-md p-8 md:p-12 rounded-3xl shadow-2xl border border-slate-200">
+        <div id="game-container">
+            <!-- Start Page -->
+            <div id="start-page" class="text-center py-6">
+                <h1 class="serif text-4xl md:text-5xl mb-6 font-bold text-slate-800 leading-tight">The Weight We Carry</h1>
+                <h2 class="text-xl text-slate-500 mb-8 italic">A Journey Through Grief and Growth</h2>
+                
+                <div class="text-left bg-slate-50 p-6 rounded-2xl mb-10 text-slate-600 leading-relaxed space-y-4">
+                    <p>This is a story about a girl navigating the hardest year of her life. While the world demands she focus on grades and deadlines, she is quietly learning how to live with the loss of someone she loves.</p>
+                    <p>Grief doesn't shrink over time; it stays the same size. But as you navigate this story, you will see how we can grow larger around it. You will face the fog of loss, the sparks of unexpected kindness, and the realization that your new self is stronger than you ever imagined.</p>
+                </div>
+
+                <button onclick="startGame()" class="px-10 py-4 bg-slate-800 text-white rounded-full font-semibold hover:bg-slate-700 transition-all shadow-xl hover:shadow-2xl">
+                    Begin the Journey
+                </button>
+            </div>
+
+            <!-- Game Content -->
+            <div id="game-ui" class="hidden">
+                <div class="flex justify-between mb-8 text-xs font-bold tracking-widest text-slate-400 uppercase">
+                    <div id="stage-display">Entry 1 / 10</div>
+                    <div id="acad-stat">Academic Standing: Average</div>
+                </div>
+
+                <div id="game-content" class="fade-in"></div>
+
+                <div class="mt-12 h-1 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-slate-400 transition-all duration-1000" style="width: 10%;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const scenarios = [
+            {
+                title: "A Light in the Dark",
+                desc: "Your major research project was due at midnight. You couldn't do it. You hand it in two days late, bracing for a point deduction. Your teacher pulls you aside after class.",
+                options: [
+                    { 
+                        text: "Apologize and explain your headspace.", 
+                        acad: 2, 
+                        growth: 20, 
+                        msg: "Your teacher listens. She grants you a formal extension and offers extra credit opportunities to make up the gap. It’s a light in the dark—but keep in mind that not everyone is understanding. Even when they are, those dealing with loss often fear pity, even while desperately needing to be understood." 
+                    },
+                    { 
+                        text: "Hand it in silently and accept the penalty.", 
+                        acad: 2, 
+                        growth: 15, 
+                        msg: "She notices your silence and leaves a note: 'I've given you a bonus for the depth of your research despite the delay. I'm here if you need to talk.' This kindness is vital, yet it carries the complicated weight of fearing pity while craving understanding." 
+                    }
+                ]
+            },
+            {
+                title: "The Exhaustion",
+                desc: "It’s only a week after the funeral. You’re back in an advanced lecture. You try to stay alert, but the teacher’s voice becomes a hum. Your head nods. You eventually drift off.",
+                options: [
+                    { text: "Allow yourself to sleep for a moment.", acad: -1, growth: 10, msg: "A different teacher wakes you by making fun of your fatigue in front of the class. It puts you in a spiral—you worry you'll be this way forever and feel that no one truly understands." },
+                    { text: "Force yourself to stay awake.", acad: 1, growth: -5, msg: "You survive the lesson, but the internal exhaustion is agonizing. You feel like you are fighting a hidden war, and the effort of staying 'normal' is draining." }
+                ]
+            },
+            {
+                title: "The Rush of Gratitude",
+                desc: "You’re sitting with friends during a break. They are talking about nothing special—just gossip and weekend plans. Suddenly, you look at them and feel an overwhelming surge of emotion.",
+                options: [
+                    { 
+                        text: "Keep the feeling inside.", 
+                        acad: 0, 
+                        growth: 15, 
+                        msg: "You enjoy the warmth privately. Grief comes with a bittersweet side: you become aware of every little detail. Like the quote says, 'If you knew you would lose it all tomorrow, everything would suddenly become so precious, wouldn't it?'" 
+                    },
+                    { 
+                        text: "Tell them you're glad they're here.", 
+                        acad: 0, 
+                        growth: 30, 
+                        msg: "They smile, and you feel closer to them. This awareness is the positive, bittersweet side of grief—a deep appreciation for the 'now' because you truly understand its fragility." 
+                    }
+                ]
+            },
+            {
+                title: "The Writing Assignment",
+                desc: "Your teacher gives a prompt: 'Write about a transformation.' The only thing you can think to write about—the only thing that feels real—is your loss. But it feels so exposed.",
+                options: [
+                    { 
+                        text: "Write the truth of your experience.", 
+                        acad: 1, 
+                        growth: 35, 
+                        msg: "It is freeing, but also incredibly draining to put those feelings into words. You've claimed your reality, yet you feel a heavy emotional hangover from being so vulnerable." 
+                    },
+                    { 
+                        text: "Choose a generic topic to stay safe.", 
+                        acad: 1, 
+                        growth: 15, 
+                        msg: "You stay safe, but you feel a pang of guilt for not being able to address what you're going through. It feels as though you are putting yourself back into the cages of grief, unable to speak your truth." 
+                    }
+                ]
+            },
+            {
+                title: "Midnight Clarity",
+                desc: "In class, you feel like a ghost. But now, at 1:00 AM, your brain is suddenly sharp. You could finish your big essay right now, but you know you’ll be exhausted tomorrow.",
+                options: [
+                    { 
+                        text: "Work while the focus is finally here.", 
+                        acad: 2, 
+                        growth: 10, 
+                        msg: "You get the work done and that weight is lifted, but the exhaustion tomorrow will be profound. It creates a domino effect on your future studies, leaving you running on empty for days." 
+                    },
+                    { 
+                        text: "Go to bed and prioritize rest.", 
+                        acad: -1, 
+                        growth: 20, 
+                        msg: "You prioritize your health, but you sacrifice your grade. In the morning, you wake up feeling weighed down and overwhelmed by how much you have to catch up on. The pressure mounts." 
+                    }
+                ]
+            },
+            {
+                title: "The Report Card",
+                desc: "The grades come out. They aren't what you hoped for. A teacher who doesn't know your situation left a comment about 'lack of effort.' You feel a lump in your throat.",
+                options: [
+                    { 
+                        text: "Remind yourself you did your best.", 
+                        acad: 0, 
+                        growth: 40, 
+                        msg: "You might feel like a failure, crying for days and hating that your circumstances define you. But you must understand: it isn't just the grade. It's the journey you survived. That is the true measure of effort." 
+                    },
+                    { 
+                        text: "Look at how far you've actually come.", 
+                        acad: 0, 
+                        growth: 45, 
+                        msg: "The sting of the grade is real, and it's okay to be upset. But don't let a letter mask the reality that you fought through a fog most people never see. Your journey is the actual achievement." 
+                    }
+                ]
+            },
+            {
+                title: "Family First",
+                desc: "Your family needs you home today to help with arrangements. You have an important practice exam at school, and the administration says it's hard to reschedule.",
+                options: [
+                    { 
+                        text: "Stay home with your family.", 
+                        acad: -2, 
+                        growth: 25, 
+                        msg: "You prioritize your family, which feels most important, but you face the stress of potentially losing your academic standing. It's a choice between two vital parts of your life, and the cost is high." 
+                    },
+                    { 
+                        text: "Go to the exam.", 
+                        acad: 2, 
+                        growth: 5, 
+                        msg: "You fight for your grades and the reward of success, but you are haunted by the guilt of leaving your family during such a difficult time. The chair at the exam table feels impossibly heavy." 
+                    }
+                ]
+            },
+            {
+                title: "The Tiny Detail",
+                desc: "Walking to school, you see a small flower growing through a crack in the pavement. Its color is incredibly vivid. For a second, you feel a tiny spark of genuine happiness.",
+                options: [
+                    { text: "Ignore it and worry about deadlines.", acad: 1, growth: 0, msg: "The moment passes. The 'student' side of you wins, but you realize later that these little details are what make the day bearable." },
+                    { text: "Stop and take a photo of it.", acad: 0, growth: 30, msg: "Grief has made you hyper-aware of beauty. You appreciate this tiny life more than anyone else on the street. These small joys keep you tethered to the world." }
+                ]
+            },
+            {
+                title: "The Perspective Shift",
+                desc: "A classmate is crying because they got a 'B' instead of an 'A.' A few months ago, you would have felt the same. Now, it feels so small. You feel like a completely different person.",
+                options: [
+                    { 
+                        text: "Comfort them anyway.", 
+                        acad: 0, 
+                        growth: 15, 
+                        msg: "You are kind, but you are grieving the person you used to be. This growth was forced and fast; you've changed so much that you barely recognize the girl who used to care about 'B's." 
+                    },
+                    { 
+                        text: "Listen quietly, accepting your new depth.", 
+                        acad: 0, 
+                        growth: 25, 
+                        msg: "You accept your new self, but there is a sadness in it. You are grieving the loss of your old innocence. You have been forced to grow up before your time, changing every part of your perspective." 
+                    }
+                ]
+            },
+            {
+                title: "The End of the Year",
+                desc: "The school year is over. The grief is still there—it hasn't shrunk at all. It's still a heavy, dark ball in the center of your life.",
+                options: [
+                    { text: "Celebrate finishing the year.", acad: 1, growth: 20, msg: "You did it. You finished a difficult year while carrying the heaviest burden. You are a survivor." },
+                    { text: "Celebrate the person you became.", acad: 0, growth: 60, msg: "The grief didn't change, but you did. You grew around it. You learned to live with the heaviness and still find the light. You are whole." }
+                ]
+            }
+        ];
+
+        let history = []; 
+        let currentStep = 0;
+        let acadScore = 0;
+        let growthScore = 0;
+
+        const startGame = () => {
+            document.getElementById('start-page').classList.add('hidden');
+            document.getElementById('game-ui').classList.remove('hidden');
+            renderScenario();
+        };
+
+        const updateViz = () => {
+            const playerBall = document.getElementById('player-ball');
+            let playerSize = 220 + (growthScore * 1.8);
+            playerBall.style.width = `${playerSize}px`;
+            playerBall.style.height = `${playerSize}px`;
+
+            const acadText = acadScore >= 4 ? "Excellent" : acadScore <= -2 ? "Struggling" : "Average";
+            document.getElementById('acad-stat').innerText = `Academic Standing: ${acadText}`;
+        };
+
+        const renderScenario = () => {
+            if (currentStep >= scenarios.length) {
+                showEnd();
+                return;
+            }
+
+            const s = scenarios[currentStep];
+            const container = document.getElementById('game-content');
+            container.classList.remove('fade-in');
+            void container.offsetWidth; 
+            container.classList.add('fade-in');
+
+            document.getElementById('stage-display').innerText = `Entry ${currentStep + 1} / 10`;
+            
+            container.innerHTML = `
+                <h1 id="title" class="serif text-2xl md:text-3xl mb-4 font-bold text-slate-800">${s.title}</h1>
+                <p id="description" class="text-slate-600 leading-relaxed mb-8 text-lg">${s.desc}</p>
+                <div id="choices" class="space-y-4"></div>
+            `;
+
+            const choicesDiv = document.getElementById('choices');
+            s.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "choice-btn w-full text-left p-5 rounded-2xl border border-slate-200 bg-white/50 shadow-sm flex items-center justify-between group text-lg";
+                btn.innerHTML = `
+                    <span class="text-slate-700 pr-4">${opt.text}</span>
+                    <span class="opacity-0 group-hover:opacity-100 transition-opacity text-slate-400">→</span>
+                `;
+                btn.onclick = () => handleChoice(opt);
+                choicesDiv.appendChild(btn);
+            });
+
+            if (currentStep > 0) {
+                const backBtn = document.createElement('button');
+                backBtn.className = "mt-4 text-slate-400 text-sm hover:text-slate-600 transition-colors uppercase tracking-widest font-bold";
+                backBtn.innerText = "← Go Back to Previous Entry";
+                backBtn.onclick = goBack;
+                container.appendChild(backBtn);
+            }
+
+            document.getElementById('progress-bar').style.width = `${((currentStep + 1) / scenarios.length) * 100}%`;
+            updateViz();
+        };
+
+        const handleChoice = (opt) => {
+            history.push({ acadScore, growthScore, currentStep });
+
+            acadScore += opt.acad;
+            growthScore += opt.growth;
+            
+            const container = document.getElementById('game-content');
+            container.innerHTML = `
+                <div class="p-8 bg-slate-50/80 rounded-2xl italic text-slate-700 border-l-4 border-slate-400 fade-in text-lg leading-relaxed mb-6">
+                    ${opt.msg}
+                </div>
+                <div class="space-y-3">
+                    <button onclick="nextStep()" class="w-full py-4 bg-slate-800 text-white rounded-2xl font-semibold hover:bg-slate-700 transition-all shadow-lg">
+                        Continue...
+                    </button>
+                    <button onclick="undoChoice()" class="w-full py-3 text-slate-500 rounded-2xl font-medium hover:text-slate-800 transition-all">
+                        Change my response
+                    </button>
+                </div>
+            `;
+            updateViz();
+        };
+
+        const undoChoice = () => {
+            const prevState = history.pop();
+            acadScore = prevState.acadScore;
+            growthScore = prevState.growthScore;
+            currentStep = prevState.currentStep;
+            renderScenario();
+        };
+
+        const goBack = () => {
+            if (history.length > 0) {
+                const prevState = history.pop();
+                acadScore = prevState.acadScore;
+                growthScore = prevState.growthScore;
+                currentStep = prevState.currentStep;
+                renderScenario();
+            }
+        };
+
+        const nextStep = () => {
+            currentStep++;
+            renderScenario();
+        };
+
+        const showEnd = () => {
+            document.getElementById('viz-container').style.opacity = "0.4";
+            const container = document.getElementById('game-content');
+            container.innerHTML = `
+                <h1 class="serif text-3xl mb-6 font-bold text-slate-800 text-center">The Landscape of After</h1>
+                <div class="space-y-4 mb-8 text-slate-600 text-lg leading-relaxed">
+                    <p>You have finished this chapter of the journey. Looking back, you can see that grief wasn't just a single event; it was a transformation of the very air you breathe.</p>
+                    <p>Your journey was filled with contradictions. You faced moments of profound guilt for choosing your own future, and moments of heavy exhaustion for trying to maintain your old self. Grief tainted every decision, every deadline, and every single part of your life.</p>
+                    <p>But there were also the unexpected lights—the moments where the world became hyper-vivid, where kindness felt like a miracle, and where you realized that even though you are grieving the person you used to be, the person you are now has grown large enough to carry the weight.</p>
+                </div>
+                <div class="space-y-4 mb-8">
+                    <div class="p-5 bg-white/50 border border-slate-100 rounded-xl">
+                        <span class="font-bold text-slate-800">The Academic Toll:</span> ${acadScore >= 3 ? "You fought to maintain your old standards, often at the cost of your peace. You learned that success is bittersweet when the 'why' has changed." : "You surrendered the pressure of grades to make room for your heart. You learned that surviving is the highest form of achievement."}
+                    </div>
+                </div>
+                <p class="text-lg text-slate-500 italic text-center serif py-4">
+                    "Grief stays the same size. We just grow around it."
+                </p>
+                <button onclick="location.reload()" class="mt-8 w-full py-4 border-2 border-slate-800 text-slate-800 rounded-2xl font-bold hover:bg-slate-800 hover:text-white transition-all">
+                    Reflect Again
+                </button>
+            `;
+        };
+    </script>
+</body>
+</html>
